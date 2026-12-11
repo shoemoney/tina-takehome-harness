@@ -16,24 +16,29 @@ if not os.path.isfile(os.path.join(REPO, "perf_takehome.py")):
 
 run = sys.argv[1]
 OPT = "--noopt" not in sys.argv
-if run == "--file":                      # python3 make_submission.py --file program.py [--noopt]
+AUTHOR = sys.argv[sys.argv.index("--author") + 1] if "--author" in sys.argv else None
+if run == "--file":                      # python3 make_submission.py --file program.py [--noopt] [--author TEXT]
     c = {"path": os.path.abspath(sys.argv[2]), "id": os.path.basename(sys.argv[2]), "cycles": "?"}
+    SOURCE = f"Source: file {os.path.basename(sys.argv[2])!r}."
+    PROVENANCE = AUTHOR or "not stated (use --author to record who wrote it)"
 else:
     led = [json.loads(l) for l in open(os.path.join(HERE, "runs", run, "ledger.jsonl"))]
     ok = [c for c in led if c["ok"]]
-    args = [a for a in sys.argv[2:] if not a.startswith("--")]
+    args = [a for a in sys.argv[2:] if not a.startswith("--") and a != AUTHOR]
     c = min(ok, key=lambda c: (c["cycles"], c["id"])) if not args else next(x for x in led if x["id"] == int(args[0]))
+    SOURCE = f"Source: {run!r} candidate {c['id']}."
+    PROVENANCE = AUTHOR or "Tina's output, verbatim"
 src = open(c["path"]).read()
 knobs = json.load(open(c["path"] + ".knobs.json")) if os.path.exists(c["path"] + ".knobs.json") else {}
 
 shutil.copy(os.path.join(HERE, "kir.py"), os.path.join(REPO, "kir.py"))
 shutil.copy(os.path.join(HERE, "kopt.py"), os.path.join(REPO, "kopt.py"))
 open(os.path.join(REPO, "tina_kernel.py"), "w").write(f'''"""
-Kernel program written by Tina (Qwen4-35B-A3B, local) inside the test-time-compute harness.
-Source: {run!r} candidate {c["id"]}.
+Kernel program from the Tina test-time-compute harness (Tina = Qwen4-35B-A3B, local).
+{SOURCE}
 
 Who did what:
-  * `build` below is the model's output, verbatim.
+  * `build` below: {PROVENANCE}.
   * `kir`  = harness backend written by Claude Fable: scheduler, scratch allocator.
   * `kopt` = optimizer passes written by Claude Fable (range analysis, affine/xor constant folding,
              lowering small-range gathers into lookups).  USE_KOPT = {OPT}.
@@ -45,9 +50,9 @@ import kir
 USE_KOPT = {OPT}
 KNOBS = {knobs!r}
 
-# ---------------- model-written program (verbatim) ----------------
+# ---------------- kernel program ----------------
 {src}
-# ---------------- end of model-written program ----------------
+# ---------------- end of kernel program ----------------
 
 
 def build_instrs(forest_height, n_nodes, batch_size, rounds):
