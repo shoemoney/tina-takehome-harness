@@ -2,3 +2,5 @@ __pycache__/
 *.pid
 *.new
 runs/
+*.knobs.json
+/local/
