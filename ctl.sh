@@ -1,0 +1,8 @@
+#!/bin/bash
+# ctl.sh start RUN HOURS [extra args] | stop RUN | status RUN
+cd "$(dirname "$0")"
+case "$1" in
+  start) rm -f runs/$2/STOP; nohup setsid python3 evolve.py "$2" --hours "$3" "${@:4}" >> runs/$2.log 2>&1 & echo $! > runs/$2.pid; echo "started $(cat runs/$2.pid)";;
+  stop)  [ -f runs/$2.pid ] && kill $(cat runs/$2.pid) 2>/dev/null; rm -f runs/$2.pid; echo stopped;;
+  status) [ -f runs/$2.pid ] && kill -0 $(cat runs/$2.pid) 2>/dev/null && echo running || echo "not running";;
+esac

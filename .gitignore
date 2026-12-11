@@ -1,0 +1,4 @@
+__pycache__/
+*.pid
+*.new
+runs/
