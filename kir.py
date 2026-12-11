@@ -100,6 +100,12 @@ class Val:
         raise KError("only a.lt(b), a.gt(b) and a.eq(b) exist (each ONE op, result 0/1). "
                      "For >=, <= or != build them yourself, e.g. a >= b  is  1 - a.lt(b)  or  a.lt(b).eq(0)")
     __ge__ = __le__ = _nocmp
+    def __eq__(s, o):
+        raise KError("`==` on values is not available (Python would silently give a bool): use a.eq(b), ONE op, result 0/1")
+    def __ne__(s, o):
+        raise KError("`!=` does not exist and `==` is not available on values: use a.eq(b) (result 0/1); "
+                     "a != b  is  a.eq(b).eq(0)  or  1 - a.eq(b)")
+    __hash__ = object.__hash__
     def ge(s, o): s._nocmp(o)
     def le(s, o): s._nocmp(o)
     def ne(s, o): s._nocmp(o)
