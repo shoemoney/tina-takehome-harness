@@ -26,6 +26,7 @@ else:
     ok = [c for c in led if c["ok"]]
     args = [a for a in sys.argv[2:] if not a.startswith("--") and a != AUTHOR]
     c = min(ok, key=lambda c: (c["cycles"], c["id"])) if not args else next(x for x in led if x["id"] == int(args[0]))
+    c["path"] = os.path.join(HERE, "runs", run, "cands", os.path.basename(c["path"]))  # ledger paths may be stale
     SOURCE = f"Source: {run!r} candidate {c['id']}."
     PROVENANCE = AUTHOR or "Tina's output, verbatim"
 src = open(c["path"]).read()

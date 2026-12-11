@@ -130,6 +130,7 @@ class Run:
         if os.path.exists(self.ledger_path):
             for line in open(self.ledger_path):
                 c = json.loads(line)
+                c["path"] = os.path.join(self.dir, "cands", os.path.basename(c["path"]))  # run folder may have moved
                 self.cands.append(c)
                 self.n = max(self.n, c["id"] + 1)
                 self.tokens += c.get("tokens", 0)
