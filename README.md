@@ -9,14 +9,14 @@ take-home's own untouched `tests/submission_tests.py`.
 | Cycles | Who did what | How it was checked |
 |---|---|---|
 | 147,734 | Anthropic's starting kernel | given |
-| 8,820 | The same scalar kernel, only compiled by this harness's scheduler | harness |
+| 8,813 | The same scalar kernel, only compiled by this harness's scheduler | harness |
 | **1,201** | **Tina alone.** Every optimization in the program is her output; the harness only scheduled, profiled and helped her debug. | harness, 40 random inputs |
 | **996** | Tina's vectorized program (candidate #5 of run `r1`) **plus optimizer passes written by Claude Fable** (`kopt.py`) and automatic knob tuning | `python tests/submission_tests.py`: 9/9 OK, 10 runs in a row; `git diff origin/main tests/` empty |
 | **980** | The 996 program with one line removed by Claude Fable (it stored final indices, which the tests never check) and re-tuned knobs | `python tests/submission_tests.py`: 9/9 OK; strict 40-input check OK; `git diff origin/main tests/` empty |
 
 For scale, from Anthropic's Readme: Claude Opus 4.5 reached 1,363 in their improved harness.
 
-**Read the 996 honestly:** it is not Tina's unaided work. Her unaided best is 1,201. Jeremy Schoemaker chose to let
+**Read the 996 honestly:** it is not Tina's unaided work. Her unaided best is 1,201. The released scheduler now places that same program in 1,198 cycles (`--noopt --strict`). Jeremy Schoemaker chose to let
 the backend optimize too; what each side contributed is listed under "Who did what" below.
 
 ## Why it exists
@@ -65,17 +65,20 @@ kernel, but its passes were chosen knowing which ones this kernel needs.
 ## Run it
 
 ```bash
-cd harness
+cd tina-takehome-harness
 ./ctl.sh start myrun 2 --workers 8        # 2 hours, resumes if runs/myrun exists
 python3 status.py myrun                   # progress
 ./ctl.sh stop myrun
 python3 make_submission.py myrun          # writes the take-home's perf_takehome.py and runs the official tests
-python3 make_submission.py --file my_program.py [--noopt]            # one program file
+python3 make_submission.py --file my_program.py [--noopt] [--author "TEXT"]   # one program file
 python3 evalprog.py some_program.py [--noopt] [--strict] [--tune 300] # judge one program
 ```
 
-Put this folder next to a clone of the take-home (`../original_performance_takehome`). The model endpoint is any
-OpenAI-compatible server: set `TINA_URL` (default `http://localhost:8765/v1`) and `TINA_MODEL` (default `Tina`).
+`--tune N` is accepted at any position after the program path (N defaults to 240). `--author "TEXT"` records who wrote the program in the submission header.
+
+Put this folder next to a clone of the take-home. Its default location is `../original_performance_takehome`; set `TAKEHOME` to use another folder. `evalprog.py`, `experiment.py` and `make_submission.py` all read it and stop with a one-line error if the take-home is missing. The model endpoint is any OpenAI-compatible server: set `TINA_URL` (default `http://localhost:8765/v1`) and `TINA_MODEL` (default `Tina`).
+
+Model-written code runs in a subprocess with memory and CPU limits only (no CPU limit while tuning). That is resource-limited, not a sandbox, so only run it with a model you trust, on a machine you do not mind it touching.
 
 ## Files
 
@@ -83,16 +86,19 @@ OpenAI-compatible server: set `TINA_URL` (default `http://localhost:8765/v1`) an
 |---|---|
 | `kir.py` | IR, interpreter, scheduler, profiler |
 | `kopt.py` | Optimizer passes (Fable-written) |
-| `evalprog.py` | Sandboxed evaluation, debugging reports, knob tuner |
+| `evalprog.py` | Resource-limited evaluation (not a sandbox), debugging reports, knob tuner |
 | `evolve.py`, `prompts.py`, `tina.py` | The loop, everything Tina is told, the model client |
 | `experiment.py` | Runs Tina's experiment snippets against the reference kernel |
 | `make_submission.py` | Writes the submission into the take-home repo and runs its tests |
+| `ctl.sh` | Start, stop and status of a background run |
+| `status.py` | Prints a run's summary: counts, tokens, best candidate, new bests |
+| `seeds/` | Starting programs; `baseline.py` is the direct scalar transliteration |
 
 ## Rules kept
 
 - `tests/` is never modified. Every claimed number comes from `tests/submission_tests.py` or the same frozen simulator.
 - The take-home asks that solutions are not published, "so it's hard to find spoilers". This repo is the harness
-  only: the kernel programs Tina wrote and the run logs are left out. The 980 submission went to Anthropic by email.
+  only: the kernel programs Tina wrote and the run logs are left out. The 980 submission went to Anthropic by email. Keep your own programs in `local/`, which `.gitignore` covers, so `git add -A` skips them.
 
 ## Where the floor is (2026-12-10)
 

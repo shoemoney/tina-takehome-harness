@@ -9,6 +9,8 @@ import argparse, ast, concurrent.futures as cf, json, os, random, re, subprocess
 import prompts, tina
 
 HERE = os.path.dirname(os.path.abspath(__file__))
+if os.environ.get("TAKEHOME"):          # children run with another cwd: a relative path must not move
+    os.environ["TAKEHOME"] = os.path.abspath(os.environ["TAKEHOME"])
 
 
 def evaluate(path, timeout=240, extra=()):
@@ -130,6 +132,7 @@ class Run:
         if os.path.exists(self.ledger_path):
             for line in open(self.ledger_path):
                 c = json.loads(line)
+                c["path"] = os.path.join(self.dir, "cands", os.path.basename(c["path"]))  # run folder may have moved
                 self.cands.append(c)
                 self.n = max(self.n, c["id"] + 1)
                 self.tokens += c.get("tokens", 0)
@@ -306,8 +309,8 @@ def attempt(run, think_levels=(0, 0, 0, 0, 0, 1500)):
     if random.random() < (0.12 if nlines > 90 else 0.03):
         user = prompts.compact(code, parent["res"])
         opname = "compact"
-    elif r < 0.05 and len({c["cycles"] for c in o}) >= 2:
-        other = random.choice([c for c in o[:10] if c["cycles"] != parent["cycles"]])
+    elif r < 0.05 and (partners := [c for c in o[:10] if c["cycles"] != parent["cycles"]]):
+        other = random.choice(partners)
         user = prompts.crossover(code, parent["res"], open(other["path"]).read(), other["res"], run.ledger(parent))
         opname = "crossover"
     elif r < 0.20 and (facts := [x for x in (parent["res"].get("profile") or []) if x.startswith("at `")]):

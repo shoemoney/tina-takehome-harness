@@ -1,9 +1,13 @@
-"""Run one model-written experiment snippet against the reference kernel (sandboxed subprocess).
+"""Run one model-written experiment snippet against the reference kernel (subprocess with CPU/memory limits only, not a sandbox).
    python3 experiment.py snippet.py   -> prints the snippet's stdout (truncated)"""
 import io, os, random, sys, contextlib, resource, traceback
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-sys.path.insert(0, os.path.join(os.path.dirname(HERE), "original_performance_takehome", "tests"))
+TAKEHOME = os.environ.get("TAKEHOME") or os.path.join(os.path.dirname(HERE), "original_performance_takehome")
+TESTS = os.path.join(TAKEHOME, "tests")
+if not os.path.isfile(os.path.join(TESTS, "frozen_problem.py")):
+    sys.exit(f"take-home not found at {TAKEHOME}: set TAKEHOME to the original_performance_takehome folder (needs tests/frozen_problem.py)")
+sys.path.insert(0, TESTS)
 from frozen_problem import Tree, Input, build_mem_image, reference_kernel2, myhash, HASH_STAGES
 
 resource.setrlimit(resource.RLIMIT_CPU, (20, 20))
