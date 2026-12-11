@@ -10,7 +10,9 @@ The tests/ folder is never touched.
 import json, os, re, shutil, subprocess, sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-REPO = os.path.join(os.path.dirname(HERE), "original_performance_takehome")
+REPO = os.environ.get("TAKEHOME") or os.path.join(os.path.dirname(HERE), "original_performance_takehome")
+if not os.path.isfile(os.path.join(REPO, "perf_takehome.py")):
+    sys.exit("take-home not found: set TAKEHOME to the original_performance_takehome folder (needs perf_takehome.py)")
 
 run = sys.argv[1]
 OPT = "--noopt" not in sys.argv

@@ -8,7 +8,10 @@ Correctness is ALWAYS judged by the frozen simulator from the take-home's tests/
 import json, os, random, re, sys, time, traceback, types, resource
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-TESTS = os.path.join(os.path.dirname(HERE), "original_performance_takehome", "tests")
+TAKEHOME = os.environ.get("TAKEHOME") or os.path.join(os.path.dirname(HERE), "original_performance_takehome")
+TESTS = os.path.join(TAKEHOME, "tests")
+if not os.path.isfile(os.path.join(TESTS, "frozen_problem.py")):
+    sys.exit("take-home not found: set TAKEHOME to the original_performance_takehome folder (needs tests/frozen_problem.py)")
 sys.path.insert(0, HERE)
 sys.path.insert(0, TESTS)
 import kir
