@@ -442,14 +442,15 @@ def evaluate(path):
 
 
 if __name__ == "__main__":
-    tuning = len(sys.argv) > 2 and sys.argv[2] == "--tune"
+    tuning = "--tune" in sys.argv
     resource.setrlimit(resource.RLIMIT_AS, (6 << 30, 6 << 30))
     if not tuning:
         resource.setrlimit(resource.RLIMIT_CPU, (300, 300))
     try:
         path = os.path.abspath(sys.argv[1])
-        if len(sys.argv) > 2 and sys.argv[2] == "--tune":
-            kn, cyc, n = tune(path, budget=int(sys.argv[3]) if len(sys.argv) > 3 else 240)
+        if tuning:
+            i = sys.argv.index("--tune") + 1
+            kn, cyc, n = tune(path, budget=int(sys.argv[i]) if i < len(sys.argv) and sys.argv[i].isdigit() else 240)
             if kn:
                 json.dump(kn, open(path + ".knobs.json", "w"))
             res = evaluate(path)
