@@ -9,6 +9,8 @@ import argparse, ast, concurrent.futures as cf, json, os, random, re, subprocess
 import prompts, tina
 
 HERE = os.path.dirname(os.path.abspath(__file__))
+if os.environ.get("TAKEHOME"):          # children run with another cwd: a relative path must not move
+    os.environ["TAKEHOME"] = os.path.abspath(os.environ["TAKEHOME"])
 
 
 def evaluate(path, timeout=240, extra=()):

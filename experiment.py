@@ -6,7 +6,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 TAKEHOME = os.environ.get("TAKEHOME") or os.path.join(os.path.dirname(HERE), "original_performance_takehome")
 TESTS = os.path.join(TAKEHOME, "tests")
 if not os.path.isfile(os.path.join(TESTS, "frozen_problem.py")):
-    sys.exit("take-home not found: set TAKEHOME to the original_performance_takehome folder (needs tests/frozen_problem.py)")
+    sys.exit(f"take-home not found at {TAKEHOME}: set TAKEHOME to the original_performance_takehome folder (needs tests/frozen_problem.py)")
 sys.path.insert(0, TESTS)
 from frozen_problem import Tree, Input, build_mem_image, reference_kernel2, myhash, HASH_STAGES
 

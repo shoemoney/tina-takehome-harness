@@ -78,7 +78,7 @@ python3 evalprog.py some_program.py [--noopt] [--strict] [--tune 300] # judge on
 
 Put this folder next to a clone of the take-home. Its default location is `../original_performance_takehome`; set `TAKEHOME` to use another folder. `evalprog.py`, `experiment.py` and `make_submission.py` all read it and stop with a one-line error if the take-home is missing. The model endpoint is any OpenAI-compatible server: set `TINA_URL` (default `http://localhost:8765/v1`) and `TINA_MODEL` (default `Tina`).
 
-Model-written code runs in a subprocess with CPU and memory limits only. That is resource-limited, not a sandbox, so only run it with a model you trust, on a machine you do not mind it touching.
+Model-written code runs in a subprocess with memory and CPU limits only (no CPU limit while tuning). That is resource-limited, not a sandbox, so only run it with a model you trust, on a machine you do not mind it touching.
 
 ## Files
 
@@ -91,14 +91,14 @@ Model-written code runs in a subprocess with CPU and memory limits only. That is
 | `experiment.py` | Runs Tina's experiment snippets against the reference kernel |
 | `make_submission.py` | Writes the submission into the take-home repo and runs its tests |
 | `ctl.sh` | Start, stop and status of a background run |
-| `status.py` | Prints a run's ledger and best candidate |
+| `status.py` | Prints a run's summary: counts, tokens, best candidate, new bests |
 | `seeds/` | Starting programs; `baseline.py` is the direct scalar transliteration |
 
 ## Rules kept
 
 - `tests/` is never modified. Every claimed number comes from `tests/submission_tests.py` or the same frozen simulator.
 - The take-home asks that solutions are not published, "so it's hard to find spoilers". This repo is the harness
-  only: the kernel programs Tina wrote and the run logs are left out. The 980 submission went to Anthropic by email. Keep your own programs in `local/`, which `.gitignore` covers, so they are never committed.
+  only: the kernel programs Tina wrote and the run logs are left out. The 980 submission went to Anthropic by email. Keep your own programs in `local/`, which `.gitignore` covers, so `git add -A` skips them.
 
 ## Where the floor is (2026-12-10)
 

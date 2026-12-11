@@ -1,19 +1,22 @@
 """
 Turn the best program of a run into the take-home submission:
-  original_performance_takehome/perf_takehome.py   (only build_kernel is replaced)
-  original_performance_takehome/tina_kernel.py     (Tina's program, verbatim, + tuned knob values)
-  original_performance_takehome/kir.py             (the harness backend, vendored)
+  $TAKEHOME/perf_takehome.py   (only build_kernel is replaced)
+  $TAKEHOME/tina_kernel.py     (the program + tuned knob values; its header says who wrote it)
+  $TAKEHOME/kir.py, kopt.py    (the harness backend, vendored)
 The tests/ folder is never touched.
 
-  python3 make_submission.py RUN_NAME [candidate_id]
+  python3 make_submission.py RUN_NAME [candidate_id] [--noopt] [--author TEXT]
+  python3 make_submission.py --file program.py [--noopt] [--author TEXT]
 """
 import json, os, re, shutil, subprocess, sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.environ.get("TAKEHOME") or os.path.join(os.path.dirname(HERE), "original_performance_takehome")
 if not os.path.isfile(os.path.join(REPO, "perf_takehome.py")):
-    sys.exit("take-home not found: set TAKEHOME to the original_performance_takehome folder (needs perf_takehome.py)")
+    sys.exit(f"take-home not found at {REPO}: set TAKEHOME to the original_performance_takehome folder (needs perf_takehome.py)")
 
+if len(sys.argv) < 2 or sys.argv[-1] == "--author":
+    sys.exit(__doc__.strip())
 run = sys.argv[1]
 OPT = "--noopt" not in sys.argv
 AUTHOR = sys.argv[sys.argv.index("--author") + 1] if "--author" in sys.argv else None
@@ -28,7 +31,7 @@ else:
     c = min(ok, key=lambda c: (c["cycles"], c["id"])) if not args else next(x for x in led if x["id"] == int(args[0]))
     c["path"] = os.path.join(HERE, "runs", run, "cands", os.path.basename(c["path"]))  # ledger paths may be stale
     SOURCE = f"Source: {run!r} candidate {c['id']}."
-    PROVENANCE = AUTHOR or "Tina's output, verbatim"
+    PROVENANCE = AUTHOR or ("the hand-written seed program" if c.get("op") == "seed" else "Tina's output, verbatim")
 src = open(c["path"]).read()
 knobs = json.load(open(c["path"] + ".knobs.json")) if os.path.exists(c["path"] + ".knobs.json") else {}
 
@@ -82,7 +85,7 @@ pt = pt[:a] + '''    def build_kernel(
         self, forest_height: int, n_nodes: int, batch_size: int, rounds: int
     ):
         """
-        The kernel is described as dataflow in tina_kernel.py (written by the model) and
+        The kernel is described as dataflow in tina_kernel.py (its header says who wrote it) and
         compiled to machine instructions by the kir backend (scheduling + scratch allocation).
         """
         from tina_kernel import build_instrs

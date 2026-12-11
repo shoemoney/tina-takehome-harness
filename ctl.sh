@@ -1,5 +1,6 @@
 #!/bin/bash
 # ctl.sh start RUN HOURS [extra args] | stop RUN | status RUN
+[ -n "$TAKEHOME" ] && [ -d "$TAKEHOME" ] && export TAKEHOME="$(cd "$TAKEHOME" && pwd)"
 cd "$(dirname "$0")"
 usage() { echo "usage: ctl.sh start RUN HOURS [extra args] | stop RUN | status RUN" >&2; exit 2; }
 [ -n "$2" ] || usage
