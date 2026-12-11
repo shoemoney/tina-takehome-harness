@@ -306,8 +306,8 @@ def attempt(run, think_levels=(0, 0, 0, 0, 0, 1500)):
     if random.random() < (0.12 if nlines > 90 else 0.03):
         user = prompts.compact(code, parent["res"])
         opname = "compact"
-    elif r < 0.05 and len({c["cycles"] for c in o}) >= 2:
-        other = random.choice([c for c in o[:10] if c["cycles"] != parent["cycles"]])
+    elif r < 0.05 and (partners := [c for c in o[:10] if c["cycles"] != parent["cycles"]]):
+        other = random.choice(partners)
         user = prompts.crossover(code, parent["res"], open(other["path"]).read(), other["res"], run.ledger(parent))
         opname = "crossover"
     elif r < 0.20 and (facts := [x for x in (parent["res"].get("profile") or []) if x.startswith("at `")]):
